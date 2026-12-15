@@ -1,0 +1,67 @@
+<style>
+html{color-scheme:dark;background:#050507;color:#14f195;font:13px monospace}
+body{margin:0;min-height:100vh;display:grid;place-items:center}
+canvas{display:block;width:min(100vw,177.77vh)!important;height:auto!important}
+button{position:fixed;bottom:12px;right:12px;background:#0e0919;color:#bd83ff;border:1px solid;padding:6px;font:inherit}
+</style>
+<main aria-label="Signal 002, an animated Bitcoin Ordinal"><p id="status" role="status">[002] TUNING SIGNAL...</p></main>
+<button hidden id="toggle" aria-pressed="false">PAUSE</button>
+<script>
+(async()=>{
+const main=document.querySelector('main'), status=document.querySelector('#status'), button=document.querySelector('#toggle');
+try{
+const res=await fetch('/content/255ce0c5a0d8aca39510da72e604ef8837519028827ba7b7f723b7489f3ec3a4i0');
+if(!res.ok)throw Error('p5 HTTP '+res.status);
+const body=(await res.text()).trim();
+if(!/^[A-Za-z0-9+/]+={0,2}$/.test(body))throw Error('unexpected p5 encoding');
+const bin=Uint8Array.from(atob(body),c=>c.charCodeAt(0));
+const js=await new Response(new Blob([bin]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+const lib=document.createElement('script');lib.textContent=js;document.body.append(lib);
+if(typeof p5!=='function')throw Error('p5 did not load');
+new p5(p=>{
+ const V='#a653ff',G='#14f195',O='#ff991e',D='#22133d';
+ let stop=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const shape=(a,c)=>{p.noStroke();p.fill(c);p.beginShape();for(const b of a)p.vertex(...b);p.endShape(p.CLOSE)};
+ const txt=(s,x,y,z,c)=>{p.noStroke();p.fill(c);p.textSize(z);p.text(s,x,y)};
+ const line=(a,b,c,d,e,w=1)=>{p.stroke(e);p.strokeWeight(w);p.line(a,b,c,d)};
+ function claw(x,y,a,s,c){
+  p.push();p.translate(x,y);p.rotate(a);p.scale(s,1);
+  shape([[-19,-10],[-2,-30],[26,-34],[52,-16],[55,0],[27,-13],[12,-4],[29,12],[55,12],[37,29],[8,31],[-13,20]],c);
+  shape([[-15,-10],[2,-19],[24,-22],[9,-11],[3,7],[19,18],[-7,16]],'#211236');p.pop();
+ }
+ p.setup=()=>{
+  p.pixelDensity(1);p.createCanvas(960,540).parent(main);p.frameRate(30);p.textFont('monospace');status.remove();button.hidden=false;
+  const sync=()=>{button.textContent=stop?'PLAY':'PAUSE';button.setAttribute('aria-pressed',String(stop));stop?p.noLoop():p.loop()};
+  button.onclick=()=>{stop=!stop;sync()};sync();
+ };
+ p.draw=()=>{
+  const t=p.frameCount/28,d=Math.sin(t)*6;
+  p.background('#080612');
+  for(let i=0;i<17;i++){const y=305+i*i*.9;line(0,y,960,y,D)}
+  for(let x=-800;x<1760;x+=85)line(704,270,x,540,D);
+  p.noFill();p.stroke(D);p.strokeWeight(1);p.circle(711,261,350);p.circle(711,261,324);
+  for(let i=0;i<36;i++){const a=i/36*6.283+t*.09;p.noStroke();p.fill(i%5? '#472a77':G);p.circle(711+162*Math.cos(a),261+162*Math.sin(a),i%5?2:4)}
+  shape([[546,431],[749,355],[915,405],[705,482]],'#dc6818');
+  shape([[546,431],[705,482],[705,510],[546,460]],'#6c2912');
+  shape([[705,482],[915,405],[915,434],[705,510]],'#933d13');
+  line(548,432,705,481,'#ffc368',2);txt('BTC',807,417,24,'#ffdb98');
+  p.push();p.translate(714,250+d);
+  for(let i=0;i<4;i++)for(const s of [-1,1]){line(s*36,5+i*14,s*(68+i*7),12+i*15,'#7444ae',4);line(s*(68+i*7),12+i*15,s*(88+i*8),55+i*13,'#392568',3)}
+  for(let i=0;i<6;i++){const w=37+i*5,y=-64+i*13;shape([[-w*.7,y-7],[w*.7,y-7],[w,y],[w*.7,y+8],[-w*.7,y+8],[-w,y]],i%2?'#513079':'#2d1c52')}
+  shape([[-48,6],[-28,-11],[28,-11],[48,6],[36,41],[0,50],[-36,41]],'#7138bb');
+  shape([[-39,8],[-25,1],[25,1],[39,8],[27,26],[-27,26]],'#161025');
+  shape([[-34,10],[-7,18],[-10,23],[-28,21]],G);shape([[34,10],[7,18],[10,23],[28,21]],G);
+  p.noFill();p.stroke('#a95bff');p.strokeWeight(2);p.bezier(-21,1,-24,-120,-147,-116,-116,-64);p.bezier(21,1,25,-120,147,-116,116,-64);
+  line(-39,23,-104,62,'#9e583c',10);line(39,23,104,62,'#7641b6',10);
+  claw(-109,68,.42,1,O);claw(109,68,-.42,-1,V);p.pop();
+  p.push();p.translate(715,369+d*.4);p.rotate(-.16);p.noStroke();p.fill(G);p.rect(-49,-17,98,34,3);p.fill('#0b181a');p.rect(-46,-14,92,28,2);txt('408 B',-32,7,20,G);p.pop();
+  txt('BitSOLvm / ORDINALS',44,67,20,G);line(44,86,113,86,G,2);
+  txt('SIGNAL',38,189,94,V);txt('002',36,293,111,V);
+  txt('BITCOIN HOLDS THE RECIPE.',45,344,22,O);txt('THE WEIGHTS STAY OFF-CHAIN.',45,379,19,G);
+  txt('decode.lean.trading/002/',45,449,17,'#cda9ff');
+  p.noStroke();p.fill('#00000024');for(let y=0;y<540;y+=4)p.rect(0,y,960,1);
+ };
+});
+}catch(e){status.textContent='[002] LIBRARY UNAVAILABLE: '+e.message}
+})();
+</script>

@@ -34,6 +34,7 @@
 - [About This Repository](#about-this-repository)
 - [OCM Dimensions Studio](#ocm-dimensions-studio)
 - [Quick Start](#quick-start)
+- [Local Model Artifacts](#local-model-artifacts)
 - [Documentation](#documentation)
 - [Repository Structure](#repository-structure)
 - [Inscribing on Bitcoin](#inscribing-on-bitcoin)
@@ -222,9 +223,25 @@ tools/threejs/index.local.html?debug
 ### Run Tests
 
 ```bash
-npm test              # Run all tests (149 tests)
+npm test              # Run all tests
 npm run test:smoke    # Quick smoke test
 ```
+
+---
+
+## Local Model Artifacts
+
+Pin an existing GGUF, safetensors, or other local file by byte count and SHA-256:
+
+```bash
+npm run --silent model -- receipt ./model.gguf --out ./model.receipt.json
+npm run --silent model -- verify ./model.gguf ./model.receipt.json
+```
+
+For small files, the CLI can also try lossless gzip, split into hash-pinned binary
+chunks and restore the exact original. The result is local transport data, not
+an inscription or model identity. See the [Model Artifacts guide](docs/MODEL_ARTIFACTS.md)
+for limits and how to check an existing BitSOLvm recipe.
 
 ---
 
